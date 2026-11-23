@@ -1,7 +1,6 @@
 /*************************************************/
 
 #include <string.h>
-#include <threads.h>
 
 #include <xkbcommon/xkbcommon.h>
 

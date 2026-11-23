@@ -2,7 +2,6 @@
 
 #include <stdarg.h>
 #include <stdio.h>
-#include <threads.h>
 
 #include <htils/arena.h>
 #include <htils/path.h>
