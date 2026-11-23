@@ -79,11 +79,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795396914,
-        "narHash": "sha256-p6qlA/Kq0KZQAFs//XcKgD5W6ycoA/7RZkpl8uvzlF8=",
+        "lastModified": 1795397265,
+        "narHash": "sha256-+Wqa7Hu17nbo/mThuxs7S4szhNDakML35u3XgmtfKFc=",
         "owner": "h4rldev",
         "repo": "htils",
-        "rev": "383532874fe1f3c3a0a39ccf428bc7b48603785f",
+        "rev": "f088131f1b32bb846b362a95d44c468a7ec2ce10",
         "type": "github"
       },
       "original": {

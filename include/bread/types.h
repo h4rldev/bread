@@ -1,10 +1,6 @@
 #ifndef BREAD_TYPES_H
 #define BREAD_TYPES_H
 
-#ifndef thread_local
-#define thread_local _Thread_local
-#endif
-
 /*************************************************/
 
 #include <htils/arena.h>
