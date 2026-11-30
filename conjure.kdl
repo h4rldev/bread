@@ -14,34 +14,23 @@ project {
   profiles {
     wayland-debug {
       artifact "bread-wayland-debug"
-
       c_flags -DBREAD_DEBUG -DBREAD_WAYLAND -ggdb -g -Og "-fsanitize=address,undefined,leak" "-fno-sanitize-recover=all" -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize-address-use-after-scope -fno-common -static-libasan -Wall -Wextra -Wpedantic -Wno-unused-parameter
       ld_flags -lwayland-client -lwayland-cursor -lxkbcommon -lhtils-threadsafe "-fsanitize=address,undefined,leak" "-fno-sanitize-recover=all" -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize-address-use-after-scope -fno-common -static-libasan -Wall -Wextra -Wpedantic -Wno-unused-parameter -static-libasan
 
-
       src "src/wayland/" 
-
       tests {
-        main {
-          src "src/test/main.c"
-        }
-
-        clipboard {
-          src "src/test/clipboard.c"
-        }
+        tests_src "src/test"
       } 
     }
 
     wayland-release {
       link dynamic
       artifact "bread-wayland"
-
       c_flags -DBREAD_WAYLAND -O2
       ld_flags -lwayland-client -lwayland-cursor -lxkbcommon -lhtils-threadsafe
 
       src "src/wayland/"
     }
-
 
     wayland-release-static {
       extends wayland-release
@@ -50,18 +39,11 @@ project {
 
     x11-debug {
       artifact "bread-x11-debug"
-
       c_flags -DBREAD_DEBUG -DBREAD_X11 -ggdb -g -Og "-fsanitize=address,undefined,leak" "-fno-sanitize-recover=all" -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize-address-use-after-scope -fno-common -static-libasan -Wall -Wextra -Wpedantic -Wno-unused-parameter
       ld_flags -lxkbcommon -lxkbcommon-x11 -lxcb -lxcb-icccm -lxcb-cursor -lxcb-randr -lxcb-imdkit -lhtils-threadsafe "-fsanitize=address,undefined,leak" "-fno-sanitize-recover=all" -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize-address-use-after-scope -fno-common -static-libasan -Wall -Wextra -Wpedantic -Wno-unused-parameter -static-libasan
 
       tests {
-        main {
-          src "src/test/main.c"
-        }
-
-        clipboard {
-          src "src/test/clipboard.c"
-        }
+        tests_src "src/test"
       }
     }
 
