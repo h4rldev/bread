@@ -11,16 +11,24 @@ project {
     linker "mold"
   }
 
+  generate_pc {
+    requires "htils-threadsafe"
+  }
+
   profiles {
     wayland-debug {
       artifact "bread-wayland-debug"
       c_flags -DBREAD_DEBUG -DBREAD_WAYLAND -ggdb -g -Og "-fsanitize=address,undefined,leak" "-fno-sanitize-recover=all" -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize-address-use-after-scope -fno-common -static-libasan -Wall -Wextra -Wpedantic -Wno-unused-parameter
       ld_flags -lwayland-client -lwayland-cursor -lxkbcommon -lhtils-threadsafe "-fsanitize=address,undefined,leak" "-fno-sanitize-recover=all" -fno-omit-frame-pointer -fno-optimize-sibling-calls -fsanitize-address-use-after-scope -fno-common -static-libasan -Wall -Wextra -Wpedantic -Wno-unused-parameter -static-libasan
-
-      src "src/wayland/" 
+      src "src/wayland/"
+                        
       tests {
         tests_src "src/test"
-      } 
+      }
+
+      generate_pc {
+        requires "wayland-client" "wayland-cursor" "xkbcommon"
+      }
     }
 
     wayland-release {
@@ -28,8 +36,11 @@ project {
       artifact "bread-wayland"
       c_flags -DBREAD_WAYLAND -O2
       ld_flags -lwayland-client -lwayland-cursor -lxkbcommon -lhtils-threadsafe
-
       src "src/wayland/"
+
+      generate_pc {
+        requires "wayland-client" "wayland-cursor" "xkbcommon"
+      }
     }
 
     wayland-release-static {
@@ -45,14 +56,23 @@ project {
       tests {
         tests_src "src/test"
       }
+
+      generate_pc {
+        requires "xcb" "xcb-cursor" "xcb-imdkit" "xkbcommon"
+        requires_private "xkbcommon-x11" "xcb-icccm" "xcb-randr"
+      }      
     }
 
     x11-release {
       artifact "bread-x11"
       link dynamic
-
       c_flags -DBREAD_X11 -O2
       ld_flags -lxkbcommon -lxkbcommon-x11 -lxcb -lxcb-icccm -lxcb-cursor -lxcb-randr -lxcb-imdkit -lhtils-threadsafe
+
+      generate_pc {
+        requires "xcb" "xcb-cursor" "xcb-imdkit" "xkbcommon"
+        requires_private "xkbcommon-x11" "xcb-icccm" "xcb-randr"
+      }
     }
 
     x11-release-static {
