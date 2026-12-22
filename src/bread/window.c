@@ -27,6 +27,7 @@ extern const bread_backend_vtable_t bread_x11_backend;
 
 #if defined(__linux__)
 extern char *program_invocation_name;
+extern char *program_invocation_short_name;
 #endif
 
 /*************************************************/
@@ -156,6 +157,10 @@ void bread_set_process_name(const cstr *name) {
 
   memcpy(program_invocation_name, name, len);
   program_invocation_name[len] = '\0';
+
+  const cstr *slash = strrchr(program_invocation_name, '/');
+  program_invocation_short_name =
+      (char *)(slash ? slash + 1 : program_invocation_name);
 #else
   (void)name;
 #endif
