@@ -93,6 +93,50 @@ void bread_window_set_title(bread_window_t *window, const cstr *title);
 //
 
 /**
+ * @brief Sets the window class or app-id.
+ *
+ * @details Stores the class name on the window and updates the backend: the
+ * Wayland app-id or the X11 WM_CLASS property. May be called before @ref
+ * bread_window_init(), in which case the name is applied when the window is
+ * created; otherwise the live window is updated. When never set, the class
+ * defaults to the program name.
+ *
+ * @param window The window to set the class for.
+ * @param class_name The class/app-id to set.
+ *
+ * @pre
+ * - @c window must be a valid pointer, with @c arena initialized before
+ * @ref bread_window_init().
+ * - @c class_name must be a valid non-empty null-terminated C-string.
+ *
+ * @see @ref bread_window_set_title()
+ */
+void bread_window_set_class(bread_window_t *window, const cstr *class_name);
+
+//
+//
+//
+
+/**
+ * @brief Sets the process name shown by system monitors and capture tools.
+ *
+ * @details On Linux rewrites @c argv[0] in place (truncated to its original
+ * length) and sets the thread name with @c prctl(PR_SET_NAME) (truncated to
+ * 15 bytes), so @c /proc/<pid>/cmdline and @c /proc/<pid>/comm identify the
+ * program. Does not depend on a window and may be called before @ref
+ * bread_window_init().
+ *
+ * @param name The process name to set.
+ *
+ * @pre @c name must be a valid non-empty null-terminated C-string.
+ */
+void bread_set_process_name(const cstr *name);
+
+//
+//
+//
+
+/**
  * @brief Sets the minimum size of the window.
  *
  * @details Doesn't matter where you're calling this, and the minimum size will

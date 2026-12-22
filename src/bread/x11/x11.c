@@ -9,6 +9,7 @@
 #include <string.h>
 
 #include <htils/arena.h>
+#include <htils/assert.h>
 #include <htils/string.h>
 
 #include <bread/log.h>
@@ -154,6 +155,35 @@ static void x11_state_cleanup(x11_state_t *state) {
 //
 
 /**
+ * @brief Builds the X11 WM_CLASS property value from a class name.
+ *
+ * @details WM_CLASS carries the instance name and class name as two
+ * consecutive NUL-terminated strings; bread uses the same name for both.
+ *
+ * @param arena The arena to allocate from.
+ * @param name The class name to encode.
+ *
+ * @return The encoded WM_CLASS value.
+ *
+ * @pre
+ * - @c arena must be valid and cannot be null.
+ * - @c name must be valid and cannot be null.
+ */
+static string *x11_wm_class(arena_t *arena, const cstr *name) {
+  u64 len = strlen(name);
+  string *wm_class = string_new(arena, len * 2 + 2);
+  memcpy(wm_class->base, name, len);
+  memset(wm_class->base + len, 0, 1);
+  memcpy(wm_class->base + len + 1, name, len);
+  memset(wm_class->base + len * 2 + 1, 0, 1);
+  return wm_class;
+}
+
+//
+//
+//
+
+/**
  * @brief Initializes the X11 window.
  *
  * @details Creates the X11 state, sets the window backend, initializes the xcb
@@ -171,22 +201,9 @@ static void x11_init(bread_window_t *window) {
   x11_state_t *state = arena_alloc(arena, x11_state_t, 1);
   window->backend = state;
   state->window = window;
-  string *class = {0};
-
-  if (window->class) {
-    class = string_new(arena, window->class->len * 2 + 2);
-    memcpy(class->base, window->class->base, window->class->len);
-    memset(class->base + window->class->len, 0, 1);
-    memcpy(class->base + window->class->len + 1, window->class->base,
-           window->class->len);
-    memset(class->base + window->class->len + 1 + window->class->len, 0, 1);
-  } else {
-    class = string_new(arena, 12);
-    memcpy(class->base, "bread", 5);
-    memset(class->base + 5, 0, 1);
-    memcpy(class->base + 6, "bread", 5);
-    memset(class->base + 11, 0, 1);
-  }
+  const cstr *class_name =
+      window->class ? string_to_cstr(window->class) : htils_progname();
+  string *wm_class = x11_wm_class(arena, class_name);
 
   int screen_num = 0;
   bread_log_debug("Connecting to X server");
@@ -262,6 +279,10 @@ static void x11_init(bread_window_t *window) {
                         window->title->len, window->title->base);
   }
 
+  xcb_change_property(state->connection, XCB_PROP_MODE_REPLACE,
+                      state->xcb_window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 8,
+                      wm_class->len, wm_class->base);
+
   bread_log_debug("Setting intern WM_PROTOCOLS");
   state->wm_protocols = intern_atom(state->connection, "WM_PROTOCOLS");
   bread_log_debug("Setting intern WM_DELETE_WINDOW");
@@ -303,10 +324,6 @@ static void x11_init(bread_window_t *window) {
 
   bread_log_debug("Flushing X11 connection");
   xcb_flush(state->connection);
-
-  xcb_change_property(state->connection, XCB_PROP_MODE_REPLACE,
-                      state->xcb_window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 8,
-                      class->len, class->base);
 
   if (!bread_x11_xkb_init(state)) {
     bread_log_fatal("Failed to initialize xkb");
@@ -765,6 +782,34 @@ static void x11_set_title(bread_window_t *window, const char *title) {
 //
 
 /**
+ * @brief Sets the class of the X11 window.
+ *
+ * @details Updates the WM_CLASS property from the class name.
+ *
+ * @param window The window to set the class of.
+ * @param class_name The class to set.
+ *
+ * @pre
+ * - @c window must be valid and created by @ref bread_window_init().
+ * - @c class_name must be a valid null-terminated C-String.
+ */
+static void x11_set_class(bread_window_t *window, const char *class_name) {
+  x11_state_t *state = window ? window->backend : null;
+  if (!state || !state->connection || !class_name)
+    return;
+
+  string *wm_class = x11_wm_class(window->arena, class_name);
+  xcb_change_property(state->connection, XCB_PROP_MODE_REPLACE,
+                      state->xcb_window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 8,
+                      wm_class->len, wm_class->base);
+  xcb_flush(state->connection);
+}
+
+//
+//
+//
+
+/**
  * @brief Sets the x11 clipboard.
  *
  * @details Forwards to @ref bread_x11_clipboard_set() when the window
@@ -812,6 +857,7 @@ static const cstr *x11_clipboard_get(bread_window_t *window) {
  * @param destroy The destroy function.
  * @param get_surface The get surface function.
  * @param set_title The set title function.
+ * @param set_class The set class function.
  * @param set_min_size The set min size function.
  * @param clipboard_set The clipboard set function.
  * @param clipboard_get The clipboard get function.
@@ -825,6 +871,7 @@ const bread_backend_vtable_t bread_x11_backend = {
     .destroy = x11_destroy,
     .get_surface = x11_get_surface,
     .set_title = x11_set_title,
+    .set_class = x11_set_class,
     .set_min_size = x11_set_min_size,
     .clipboard_set = x11_clipboard_set,
     .clipboard_get = x11_clipboard_get,

@@ -8,6 +8,7 @@
 #include <poll.h>
 #include <string.h>
 
+#include <htils/assert.h>
 #include <htils/basictypes.h>
 #include <htils/string.h>
 
@@ -705,11 +706,10 @@ static void wayland_init(bread_window_t *window) {
   } else
     bread_log_debug("No decoration manager, disabling decoration");
 
-  if (!window->class) {
-    xdg_toplevel_set_app_id(state->xdg_toplevel, "bread-app");
-  } else {
-    xdg_toplevel_set_app_id(state->xdg_toplevel, string_to_cstr(window->class));
-  }
+  const cstr *app_id =
+      window->class ? string_to_cstr(window->class) : htils_progname();
+  bread_log_debug("Setting window app-id to %s", app_id);
+  xdg_toplevel_set_app_id(state->xdg_toplevel, app_id);
 
   bread_log_debug("Committing surface");
   wl_surface_commit(state->wl_surface);
@@ -976,6 +976,39 @@ static void wayland_set_title(bread_window_t *window, const char *title) {
 //
 
 /**
+ * @brief Sets the app-id of the wayland window.
+ *
+ * @details Sends the new app-id to the xdg_toplevel and commits the surface so
+ * the compositor applies it.
+ *
+ * @param window The window to set the app-id of.
+ * @param class_name The app-id to set.
+ *
+ * @pre
+ * - @c window must be valid and created by @ref bread_window_init().
+ * - @c class_name must be a valid null-terminated C-String.
+ */
+static void wayland_set_class(bread_window_t *window, const char *class_name) {
+  if (!window || !window->backend || !class_name) {
+    bread_log_error("Missing values, can't set class");
+    return;
+  }
+
+  wl_state_t *state = window->backend;
+  if (!state->xdg_toplevel) {
+    bread_log_error("No xdg_toplevel, can't set class");
+    return;
+  }
+
+  xdg_toplevel_set_app_id(state->xdg_toplevel, class_name);
+  wl_surface_commit(state->wl_surface);
+}
+
+//
+//
+//
+
+/**
  * @brief Sets the minimum size of the wayland window.
  *
  * @details Updates the internal minimum size and sets the xdg_toplevel's
@@ -1062,6 +1095,7 @@ static const cstr *wayland_clipboard_get(bread_window_t *window) {
  * @param destroy The destroy function.
  * @param get_surface The get surface function.
  * @param set_title The set title function.
+ * @param set_class The set class function.
  * @param set_min_size The set min size function.
  * @param clipboard_set The clipboard set function.
  * @param clipboard_get The clipboard get function.
@@ -1075,6 +1109,7 @@ const bread_backend_vtable_t bread_wayland_backend = {
     .destroy = wayland_destroy,
     .get_surface = wayland_get_surface,
     .set_title = wayland_set_title,
+    .set_class = wayland_set_class,
     .set_min_size = wayland_set_min_size,
     .clipboard_set = wayland_clipboard_set,
     .clipboard_get = wayland_clipboard_get,

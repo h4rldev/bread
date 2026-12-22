@@ -1,5 +1,11 @@
 /*************************************************/
 
+#if defined(__linux__)
+#include <string.h>
+#include <sys/prctl.h>
+#endif
+
+#include <htils/assert.h>
 #include <htils/basictypes.h>
 
 #include <bread/input.h>
@@ -19,6 +25,10 @@ extern const bread_backend_vtable_t bread_wayland_backend;
 extern const bread_backend_vtable_t bread_x11_backend;
 #endif
 
+#if defined(__linux__)
+extern char *program_invocation_name;
+#endif
+
 /*************************************************/
 
 /**
@@ -34,15 +44,16 @@ static const bread_backend_vtable_t *get_backend_vtable(void) {
   if (!bread_wayland_backend.destroy || !bread_wayland_backend.init ||
       !bread_wayland_backend.poll_events ||
       !bread_wayland_backend.should_close || !bread_wayland_backend.set_title ||
-      !bread_wayland_backend.set_min_size || !bread_wayland_backend.get_surface)
+      !bread_wayland_backend.set_class || !bread_wayland_backend.set_min_size ||
+      !bread_wayland_backend.get_surface)
     return null;
 
   return &bread_wayland_backend;
 #elif BREAD_X11
   if (!bread_x11_backend.destroy || !bread_x11_backend.init ||
       !bread_x11_backend.poll_events || !bread_x11_backend.should_close ||
-      !bread_x11_backend.set_title || !bread_x11_backend.set_min_size ||
-      !bread_x11_backend.get_surface)
+      !bread_x11_backend.set_title || !bread_x11_backend.set_class ||
+      !bread_x11_backend.set_min_size || !bread_x11_backend.get_surface)
     return null;
 
   return &bread_x11_backend;
@@ -67,6 +78,9 @@ void bread_window_init(bread_window_t *window) {
     return;
   }
 
+  if (!window->class)
+    window->class = string_from_cstr(window->arena, htils_progname());
+
   bread_log_debug("Initializing window");
   backend_vtable->init(window);
   if (!window->backend) {
@@ -90,6 +104,61 @@ void bread_window_set_title(bread_window_t *window, const cstr *title) {
 
   bread_log_debug("Setting window title to '%s'", title);
   backend_vtable->set_title(window, title);
+}
+
+void bread_window_set_class(bread_window_t *window, const cstr *class_name) {
+  if (!window || !window->arena || !class_name || class_name[0] == '\0') {
+    bread_log_error("Missing values, can't set class");
+    return;
+  }
+
+  window->class = string_from_cstr(window->arena, class_name);
+  if (!window->class || window->class->len == 0) {
+    bread_log_error("Failed to set class, invalid class");
+    return;
+  }
+
+  if (!window->backend)
+    return;
+
+  const bread_backend_vtable_t *backend_vtable = get_backend_vtable();
+  if (!backend_vtable) {
+    bread_log_fatal("No backend vtable, can't set class");
+    return;
+  }
+
+  bread_log_debug("Setting window class to '%s'", class_name);
+  backend_vtable->set_class(window, class_name);
+}
+
+void bread_set_process_name(const cstr *name) {
+  if (!name || name[0] == '\0') {
+    bread_log_error("Missing values, can't set process name");
+    return;
+  }
+
+  bread_log_debug("Setting process name to '%s'", name);
+
+#if defined(__linux__)
+  if (prctl(PR_SET_NAME, name, 0, 0, 0) != 0)
+    bread_log_error("Failed to set thread name");
+
+  if (!program_invocation_name)
+    return;
+
+  size_t max = strlen(program_invocation_name);
+  if (max == 0)
+    return;
+
+  size_t len = strlen(name);
+  if (len > max)
+    len = max;
+
+  memcpy(program_invocation_name, name, len);
+  program_invocation_name[len] = '\0';
+#else
+  (void)name;
+#endif
 }
 
 void bread_window_set_min_size(bread_window_t *window, u16 width, u16 height) {

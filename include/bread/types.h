@@ -409,7 +409,7 @@ typedef struct bread_window {
   u16 min_height; /**< The minimum height of the window. */
 
   string *title; /**< The title of the window. */
-  string *class; /**< The class/app-id of the window. */
+  string *class; /**< Class/app-id of the window (defaults to program name). */
 
   void *backend;  /**< The current backend of the window. */
   arena_t *arena; /**< The shared arena of the window. */
@@ -435,6 +435,7 @@ typedef struct {
   void (*destroy)(bread_window_t *window);
   bread_surface_t (*get_surface)(bread_window_t *window);
   void (*set_title)(bread_window_t *window, const char *title);
+  void (*set_class)(bread_window_t *window, const char *class_name);
   void (*set_min_size)(bread_window_t *window, u16 width, u16 height);
   void (*clipboard_set)(bread_window_t *window, const cstr *text);
   const cstr *(*clipboard_get)(bread_window_t *window);

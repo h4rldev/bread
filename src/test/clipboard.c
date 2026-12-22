@@ -142,6 +142,8 @@ int main(void) {
   };
 
   bread_window_set_event_callback(&window, clipboard_event_callback, &window);
+  bread_window_set_class(&window, "bread-clipboard");
+  bread_set_process_name("bread-clipboard");
   bread_window_init(&window);
 
   bread_window_set_title(&window, "bread clipboard test");
