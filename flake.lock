@@ -11,11 +11,11 @@
         "rev": "1231fe5af12c71bf52f5f676e513414ad4dd7c23",
         "revCount": 97,
         "type": "git",
-        "url": "https://codeberg.org/h4rl/conjure.git"
+        "url": "https://codeberg.org/h4rl/conjure"
       },
       "original": {
         "type": "git",
-        "url": "https://codeberg.org/h4rl/conjure.git"
+        "url": "https://codeberg.org/h4rl/conjure"
       }
     },
     "conjure_2": {
@@ -79,11 +79,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1798619600,
-        "narHash": "sha256-N8D3bguvGhOYJuMNOg7B4UJL4UH+y1eus1QZGZx12Sw=",
+        "lastModified": 1798640559,
+        "narHash": "sha256-W9iYfn/Ir629gsLSu5OueoFPkN7tcAGrdyllV3ks0Gw=",
         "owner": "h4rldev",
         "repo": "htils",
-        "rev": "01c8fc40272aed12cbe0ab0b0bc43b67efdfc32a",
+        "rev": "83a86ed7e4e965311b473354537463e29e0a86fd",
         "type": "github"
       },
       "original": {
@@ -142,11 +142,11 @@
     },
     "nixpkgs_4": {
       "locked": {
-        "lastModified": 1798465808,
-        "narHash": "sha256-5MIUMnEVzI7fB5zVYtp7fVQCyDzDlwexov826oEZs/E=",
+        "lastModified": 1798585937,
+        "narHash": "sha256-cFFBlN1oB3vUYCTO5xXnLITRXejvLt/Nu7qx63hJFRs=",
         "owner": "nixos",
         "repo": "nixpkgs",
-        "rev": "c4761e97a7a1219b83355ea42658cecc5f6d9b40",
+        "rev": "0a961f2ba865a8881a7689536f72d7a37a9b0c9b",
         "type": "github"
       },
       "original": {
